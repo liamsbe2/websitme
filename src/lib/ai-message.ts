@@ -1,10 +1,12 @@
 import OpenAI from 'openai';
 import type { GeneratedMessage } from '@/types';
 
-const client = new OpenAI({
-  apiKey: process.env.DEEPSEEK_API_KEY,
-  baseURL: 'https://api.deepseek.com/v1',
-});
+function getClient() {
+  return new OpenAI({
+    apiKey: process.env.DEEPSEEK_API_KEY,
+    baseURL: 'https://api.deepseek.com/v1',
+  });
+}
 
 interface MessageParams {
   businessName: string;
@@ -50,7 +52,7 @@ Return ONLY valid JSON in this exact format:
   "language": "French"
 }`;
 
-  const response = await client.chat.completions.create({
+  const response = await getClient().chat.completions.create({
     model: 'deepseek-chat',
     messages: [{ role: 'user', content: prompt }],
     response_format: { type: 'json_object' },
@@ -71,7 +73,7 @@ Return ONLY valid JSON in this exact format:
 export async function generateFollowUpMessage(params: { businessName: string; city: string; agencyName?: string }): Promise<string> {
   const { businessName, city, agencyName = process.env.AGENCY_NAME ?? 'Our Agency' } = params;
 
-  const response = await client.chat.completions.create({
+  const response = await getClient().chat.completions.create({
     model: 'deepseek-chat',
     messages: [{
       role: 'user',
@@ -84,7 +86,7 @@ export async function generateFollowUpMessage(params: { businessName: string; ci
 }
 
 export async function generateProposalSection(businessName: string, category: string): Promise<string> {
-  const response = await client.chat.completions.create({
+  const response = await getClient().chat.completions.create({
     model: 'deepseek-chat',
     messages: [{
       role: 'user',
